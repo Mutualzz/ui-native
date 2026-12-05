@@ -46,7 +46,10 @@ const CircularProgress = forwardRef<View, CircularProgressProps>(
     ) => {
         const { theme } = useTheme();
 
-        const [contentDiameter, setContentDiameter] = useState(0);
+        const [measuredContentDiameter, setContentDiameter] = useState(0);
+        const hasChildren =
+            children !== null && children !== undefined && children !== false;
+        const contentDiameter = hasChildren ? measuredContentDiameter : 0;
 
         const spin = useRef(new Animated.Value(0)).current;
 
@@ -108,14 +111,16 @@ const CircularProgress = forwardRef<View, CircularProgressProps>(
                 {...props}
                 style={[{ width: diameter, height: diameter }, style]}
             >
-                <Content
-                    onLayout={(e) => {
-                        const { width, height } = e.nativeEvent.layout;
-                        setContentDiameter(Math.max(width, height));
-                    }}
-                >
-                    {children}
-                </Content>
+                {hasChildren && (
+                    <Content
+                        onLayout={(event) => {
+                            const { width, height } = event.nativeEvent.layout;
+                            setContentDiameter(Math.max(width, height));
+                        }}
+                    >
+                        {children}
+                    </Content>
+                )}
 
                 {diameter > 0 && (
                     <SvgLayer

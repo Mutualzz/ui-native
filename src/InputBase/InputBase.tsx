@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { TextInput, useWindowDimensions } from "react-native";
 import styled from "@emotion/native";
 import { resolveTypographyStyles } from "../Typography/Typography.helpers";
+import { useNativeFontStyle } from "../NativeFont";
 import { useTheme } from "../useTheme";
 import { MAX_FONT_SCALE_MULTIPLIER } from "../utils/accessibility";
 import { resolveInputBaseSize } from "./InputBase.helpers";
@@ -33,9 +34,10 @@ const StyledInputBase = styled(TextInput)<
 );
 
 const InputBase = forwardRef<TextInput, InputBaseProps>(
-    ({ placeholderTextColor, ...props }, ref) => {
+    ({ placeholderTextColor, style, ...props }, ref) => {
         const { theme } = useTheme();
         const { fontScale } = useWindowDimensions();
+        const fontStyle = useNativeFontStyle(style);
 
         return (
             <StyledInputBase
@@ -46,6 +48,7 @@ const InputBase = forwardRef<TextInput, InputBaseProps>(
                 }
                 maxFontSizeMultiplier={MAX_FONT_SCALE_MULTIPLIER}
                 {...props}
+                style={fontStyle ? [style, fontStyle] : style}
             />
         );
     },

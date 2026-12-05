@@ -11,7 +11,6 @@ import {
 } from "react";
 import {
     Pressable,
-    Text,
     useWindowDimensions,
     type View,
     type GestureResponderEvent,
@@ -31,6 +30,7 @@ import {
     resolveButtonTextStyles,
 } from "./Button.helpers";
 import type { ButtonProps } from "./Button.types";
+import { FontText } from "../NativeFont";
 
 interface DecoratableProps {
     color?: string;
@@ -281,7 +281,7 @@ const Button = forwardRef<View, ButtonProps>(
                     ]}
                 >
                     {Children.toArray(children).every(isTextNode) ? (
-                        <Text
+                        <FontText
                             style={[
                                 { fontSize, textAlign: textAlignment },
                                 textVariant,
@@ -289,18 +289,18 @@ const Button = forwardRef<View, ButtonProps>(
                             maxFontSizeMultiplier={MAX_FONT_SCALE_MULTIPLIER}
                         >
                             {children}
-                        </Text>
+                        </FontText>
                     ) : (
                         Children.map(children, (child) =>
                             isTextNode(child) ? (
-                                <Text
+                                <FontText
                                     style={[{ fontSize }, textVariant]}
                                     maxFontSizeMultiplier={
                                         MAX_FONT_SCALE_MULTIPLIER
                                     }
                                 >
                                     {child}
-                                </Text>
+                                </FontText>
                             ) : (
                                 child
                             ),

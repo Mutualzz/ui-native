@@ -19,6 +19,9 @@ export type * from "./Checkbox/Checkbox.types";
 export * from "./CheckboxGroup/CheckboxGroup";
 export type * from "./CheckboxGroup/CheckboxGroup.types";
 
+export * from "./Calendar/Calendar";
+export type * from "./Calendar/Calendar.types";
+
 export * from "./CircularProgress/CircularProgress";
 export type * from "./CircularProgress/CircularProgress.types";
 
@@ -62,7 +65,15 @@ export type * from "./ListItem/ListItem.types";
 export * from "./ListItemButton/ListItemButton";
 export type * from "./ListItemButton/ListItemButton.types";
 
-export { Sheet, hasOpenSheets } from "./Sheet/Sheet";
+export { Sheet } from "./Sheet/Sheet";
+export { SheetSurfaceFill, useSheetSurface } from "./Sheet/SheetSurface";
+export {
+    hasOpenSheets,
+    hasPresentedSheets,
+    useHasOpenSheets,
+    useHasPresentedSheets,
+    SheetOverlayContext,
+} from "./Sheet/sheetRegistry";
 export type { SheetProps } from "./Sheet/Sheet.types";
 
 export * from "./NativeBaseline/NativeBaseline";
@@ -90,6 +101,9 @@ export type * from "./Switch/Switch.types";
 export * from "./Slider/Slider";
 export type * from "./Slider/Slider.types";
 
+export * from "./TimePicker/TimePicker";
+export type * from "./TimePicker/TimePicker.types";
+
 export * from "./Typography/Typography";
 export type * from "./Typography/Typography.types";
 
@@ -100,3 +114,5 @@ export * from "./useTheme";
 export * from "./hooks/useFontScale";
 export * from "./utils/accessibility";
 export * from "./utils/angleToSkia";
+
+export * from "./NativeFont";

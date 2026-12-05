@@ -1,6 +1,6 @@
 import styled from "@emotion/native";
 import { forwardRef } from "react";
-import { Image, Text, useWindowDimensions, type View } from "react-native";
+import { Image, useWindowDimensions, type View } from "react-native";
 import { useTheme } from "../useTheme";
 import { MAX_FONT_SCALE_MULTIPLIER } from "../utils/accessibility";
 import {
@@ -9,6 +9,7 @@ import {
     resolveAvatarStyles,
 } from "./Avatar.helpers";
 import type { AvatarProps } from "./Avatar.types";
+import { FontText } from "../NativeFont";
 
 const AvatarWrapper = styled.View({
     justifyContent: "center",
@@ -77,7 +78,7 @@ const Avatar = forwardRef<View, AvatarProps>(
                 ) : typeof children === "string" ||
                   typeof children === "number" ||
                   fallbackText ? (
-                    <Text
+                    <FontText
                         style={[
                             sizeText,
                             resolvedTextStyle,
@@ -91,7 +92,7 @@ const Avatar = forwardRef<View, AvatarProps>(
                         maxFontSizeMultiplier={MAX_FONT_SCALE_MULTIPLIER}
                     >
                         {children ?? fallbackText}
-                    </Text>
+                    </FontText>
                 ) : (
                     children
                 )}

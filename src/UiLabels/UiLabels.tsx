@@ -1,7 +1,6 @@
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 
 export interface UiLabels {
-    closeModal: string;
     increment: string;
     decrement: string;
     showPassword: string;
@@ -9,10 +8,14 @@ export interface UiLabels {
     randomColor: string;
     randomColorHint: string;
     removeColorStop: string;
+    previousMonth: string;
+    nextMonth: string;
+    hours: string;
+    minutes: string;
+    dayPeriod: string;
 }
 
 export const defaultUiLabels: UiLabels = {
-    closeModal: "Close modal",
     increment: "Increment",
     decrement: "Decrement",
     showPassword: "Show password",
@@ -20,15 +23,23 @@ export const defaultUiLabels: UiLabels = {
     randomColor: "Random color",
     randomColorHint: "Picks a random color",
     removeColorStop: "Remove color stop",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    hours: "Hours",
+    minutes: "Minutes",
+    dayPeriod: "AM/PM",
 };
 
 const UiLabelsContext = createContext<UiLabels>(defaultUiLabels);
+const UiLocaleContext = createContext<string | undefined>(undefined);
 
 export const UiLabelsProvider = ({
     labels,
+    locale,
     children,
 }: {
     labels: Partial<UiLabels>;
+    locale?: string;
     children: ReactNode;
 }) => {
     const mergedLabels = useMemo(
@@ -38,9 +49,13 @@ export const UiLabelsProvider = ({
 
     return (
         <UiLabelsContext.Provider value={mergedLabels}>
-            {children}
+            <UiLocaleContext.Provider value={locale}>
+                {children}
+            </UiLocaleContext.Provider>
         </UiLabelsContext.Provider>
     );
 };
 
 export const useUiLabels = () => useContext(UiLabelsContext);
+
+export const useUiLocale = () => useContext(UiLocaleContext);

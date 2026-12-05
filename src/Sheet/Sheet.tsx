@@ -4,19 +4,30 @@ import {
     type BottomSheetModal as BottomSheetModalRef,
 } from "@expo/ui/community/bottom-sheet";
 import { useTheme } from "../useTheme";
-import { forwardRef, useCallback, useEffect, useMemo, useRef } from "react";
-import { useUiLabels } from "../UiLabels/UiLabels";
-import { MAX_FONT_SCALE_MULTIPLIER } from "../utils/accessibility";
-import { Pressable, StyleSheet, Text, type View as RNView } from "react-native";
+import {
+    forwardRef,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
+import { Platform, StyleSheet, type View as RNView } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SheetProps } from "./Sheet.types";
+import { SheetSurfaceFill, useSheetSurface } from "./SheetSurface";
+import {
+    createSheetId,
+    markSheetExited,
+    markSheetPresented,
+    registerOpenSheet,
+    SheetOverlayContext,
+    useIsTopSheet,
+} from "./sheetRegistry";
 
-let openSheetCount = 0;
-
-export function hasOpenSheets() {
-    return openSheetCount > 0;
-}
-
-const PROGRAMMATIC_EXIT_MS = 400;
+const PROGRAMMATIC_EXIT_MS = 50;
+const DEFAULT_SCRIM_COLOR = "rgba(0,0,0,0.5)";
 
 const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
     {
@@ -27,16 +38,16 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
         snapPoints: snapPointsProp,
         enableDynamicSizing: enableDynamicSizingProp,
         disableBackdropClick = false,
-        showCloseButton = true,
         showHandle = true,
-        closeButton,
+        colorScheme,
+        scrimColor = DEFAULT_SCRIM_COLOR,
+        extendUnderHomeIndicator = false,
         onClose,
         onExited,
         style,
     },
     _ref,
 ) {
-    const labels = useUiLabels();
     const { theme } = useTheme();
     const sheetRef = useRef<BottomSheetModalRef>(null);
     const openRef = useRef(open);
@@ -48,7 +59,14 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
     const presentedRef = useRef(false);
     const exitedRef = useRef(false);
     const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const presentPendingRef = useRef(false);
+    const nativeActiveRef = useRef(false);
+    const dismissedWhilePendingRef = useRef(false);
+    const unmountedRef = useRef(false);
     const canClose = Boolean(onClose);
+    const [sheetId] = useState(createSheetId);
+    const isTopSheet = useIsTopSheet(sheetId);
+    const sheetOverlay = useContext(SheetOverlayContext);
 
     const fillSheet =
         snapPointsProp != null ||
@@ -57,6 +75,13 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
         enableDynamicSizingProp === false;
 
     const enableDynamicSizing = enableDynamicSizingProp ?? !fillSheet;
+    const insets = useSafeAreaInsets();
+    const homeIndicatorOverlap =
+        extendUnderHomeIndicator && Platform.OS === "ios" && !fillSheet
+            ? insets.bottom
+            : 0;
+
+    const { color: sheetColor, gradient: gradientTheme } = useSheetSurface();
 
     const snapPoints = useMemo(() => {
         if (snapPointsProp != null) return snapPointsProp;
@@ -67,49 +92,31 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
 
     useEffect(() => {
         if (!open) return;
-        openSheetCount += 1;
-        return () => {
-            openSheetCount = Math.max(0, openSheetCount - 1);
-        };
-    }, [open]);
+        return registerOpenSheet(sheetId);
+    }, [open, sheetId]);
 
     useEffect(() => {
+        unmountedRef.current = false;
         return () => {
+            unmountedRef.current = true;
+            markSheetExited(sheetId);
             if (exitTimerRef.current) {
                 clearTimeout(exitTimerRef.current);
                 exitTimerRef.current = null;
             }
         };
-    }, []);
-
-    useEffect(() => {
-        if (open) {
-            if (exitTimerRef.current) {
-                clearTimeout(exitTimerRef.current);
-                exitTimerRef.current = null;
-            }
-            exitedRef.current = false;
-            presentedRef.current = true;
-            const frame = requestAnimationFrame(() => {
-                sheetRef.current?.present();
-            });
-            return () => cancelAnimationFrame(frame);
-        }
-
-        if (presentedRef.current) {
-            sheetRef.current?.dismiss();
-        }
-    }, [open]);
-
-    const requestClose = useCallback(() => {
-        if (!canClose) return;
-        onCloseRef.current?.();
-    }, [canClose]);
+    }, [sheetId]);
 
     const handleDismiss = useCallback(() => {
+        if (unmountedRef.current) return;
+        if (presentPendingRef.current) {
+            dismissedWhilePendingRef.current = true;
+            return;
+        }
         if (exitedRef.current) return;
         exitedRef.current = true;
         presentedRef.current = false;
+        nativeActiveRef.current = false;
         const stillWantOpen = openRef.current;
 
         if (stillWantOpen) {
@@ -122,11 +129,57 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
         exitTimerRef.current = setTimeout(
             () => {
                 exitTimerRef.current = null;
+                markSheetExited(sheetId);
                 onExitedRef.current?.();
             },
             stillWantOpen ? 0 : PROGRAMMATIC_EXIT_MS,
         );
-    }, []);
+    }, [sheetId]);
+
+    useEffect(() => {
+        if (open) {
+            if (exitTimerRef.current) {
+                clearTimeout(exitTimerRef.current);
+                exitTimerRef.current = null;
+            }
+            exitedRef.current = false;
+            presentedRef.current = true;
+            presentPendingRef.current = true;
+            dismissedWhilePendingRef.current = false;
+            let markTimer: ReturnType<typeof setTimeout> | null = null;
+            const frame = requestAnimationFrame(() => {
+                presentPendingRef.current = false;
+                dismissedWhilePendingRef.current = false;
+                nativeActiveRef.current = true;
+                sheetRef.current?.present();
+                markTimer = setTimeout(() => {
+                    markTimer = null;
+                    if (unmountedRef.current || exitedRef.current) return;
+                    markSheetPresented(sheetId);
+                }, 0);
+            });
+            return () => {
+                presentPendingRef.current = false;
+                cancelAnimationFrame(frame);
+                if (markTimer) clearTimeout(markTimer);
+            };
+        }
+
+        if (dismissedWhilePendingRef.current) {
+            dismissedWhilePendingRef.current = false;
+            handleDismiss();
+            return;
+        }
+
+        if (!presentedRef.current) return;
+
+        if (!nativeActiveRef.current) {
+            handleDismiss();
+            return;
+        }
+
+        sheetRef.current?.dismiss();
+    }, [open, handleDismiss, sheetId]);
 
     return (
         <BottomSheetModal
@@ -136,54 +189,25 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
             enablePanDownToClose={canClose && !disableBackdropClick}
             onDismiss={handleDismiss}
             handleComponent={showHandle ? undefined : null}
-            backgroundStyle={{ backgroundColor: theme.colors.background }}
-            handleIndicatorStyle={
-                showHandle
-                    ? { backgroundColor: "rgba(128,128,128,0.55)" }
-                    : undefined
-            }
+            backgroundStyle={{ backgroundColor: sheetColor }}
+            colorScheme={colorScheme ?? theme.type}
+            scrimColor={scrimColor}
         >
             <BottomSheetView
                 style={[
                     styles.content,
                     fillSheet
-                        ? {
-                              flex: 1,
-                              backgroundColor: theme.colors.background,
-                          }
-                        : {
-                              backgroundColor: theme.colors.background,
-                          },
+                        ? { flex: 1, backgroundColor: sheetColor }
+                        : { backgroundColor: sheetColor },
+                    homeIndicatorOverlap > 0
+                        ? { marginBottom: -homeIndicatorOverlap }
+                        : null,
                     style,
                 ]}
             >
-                {showCloseButton && canClose
-                    ? (closeButton ?? (
-                          <Pressable
-                              onPress={requestClose}
-                              hitSlop={8}
-                              accessibilityRole="button"
-                              accessibilityLabel={labels.closeModal}
-                              style={styles.closeButton}
-                          >
-                              <Text
-                                  style={[
-                                      styles.closeGlyph,
-                                      {
-                                          color: theme.typography.colors
-                                              .primary,
-                                      },
-                                  ]}
-                                  maxFontSizeMultiplier={
-                                      MAX_FONT_SCALE_MULTIPLIER
-                                  }
-                              >
-                                  ✕
-                              </Text>
-                          </Pressable>
-                      ))
-                    : null}
+                {gradientTheme ? <SheetSurfaceFill withBase={false} /> : null}
                 {children}
+                {open && isTopSheet ? sheetOverlay : null}
             </BottomSheetView>
         </BottomSheetModal>
     );
@@ -195,20 +219,5 @@ const styles = StyleSheet.create({
     content: {
         width: "100%",
         overflow: "hidden",
-    },
-    closeButton: {
-        alignSelf: "flex-end",
-        marginTop: 4,
-        marginRight: 8,
-        marginBottom: 4,
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    closeGlyph: {
-        fontSize: 16,
-        fontWeight: "700",
     },
 });

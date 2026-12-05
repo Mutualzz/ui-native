@@ -10,7 +10,6 @@ import {
 } from "react";
 import {
     PanResponder,
-    Text,
     View,
     type GestureResponderEvent,
     type LayoutChangeEvent,
@@ -32,6 +31,7 @@ import type {
     SliderOrientation,
     SliderProps,
 } from "./Slider.types";
+import { FontText } from "../NativeFont";
 
 const SliderRoot = styled(View)<{
     disabled?: boolean;
@@ -234,14 +234,14 @@ const ValueLabel = styled(View)<{
     };
 });
 
-const ValueLabelText = styled(Text)<{ fontSize: number; color: string }>(
+const ValueLabelText = styled(FontText)<{ fontSize: number; color: string }>(
     ({ fontSize, color }) => ({
         fontSize,
         color,
     }),
 );
 
-const MarkLabel = styled(Text)<{
+const MarkLabel = styled(FontText)<{
     orientation: SliderOrientation;
     percent: number;
     fontSize: number;

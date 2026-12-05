@@ -1,6 +1,12 @@
 import styled from "@emotion/native";
 import { resolveSize } from "@mutualzz/ui-core";
-import { Children, forwardRef, isValidElement } from "react";
+import {
+    Children,
+    forwardRef,
+    Fragment,
+    isValidElement,
+    type ReactNode,
+} from "react";
 import { View } from "react-native";
 import type { ButtonProps } from "../Button/Button.types";
 import { useTheme } from "../useTheme";
@@ -12,6 +18,14 @@ import {
 import type { ButtonGroupProps } from "./ButtonGroup.types";
 
 const Root = styled.View({ flexWrap: "wrap" });
+
+const flattenChildren = (children: ReactNode): ReactNode[] =>
+    Children.toArray(children).flatMap((child) =>
+        isValidElement<{ children?: ReactNode }>(child) &&
+        child.type === Fragment
+            ? flattenChildren(child.props.children)
+            : [child],
+    );
 
 const ButtonGroup = forwardRef<View, ButtonGroupProps>(
     (
@@ -44,7 +58,7 @@ const ButtonGroup = forwardRef<View, ButtonGroupProps>(
 
         const resolvedSpacing = resolveSize(theme, spacing, baseSpacingMap);
 
-        const mappedChildren = Children.toArray(childrenProp).map(
+        const mappedChildren = flattenChildren(childrenProp).map(
             (child, idx, arr) => {
                 if (!isValidElement<ButtonProps>(child)) return child;
 
@@ -109,12 +123,14 @@ const ButtonGroup = forwardRef<View, ButtonGroupProps>(
                     />
                 );
 
+                const wrapperKey = `${child.key ?? ""}-${idx}`;
+
                 return resolvedSpacing > 0 ? (
-                    <View key={child.key ?? idx} style={spacedItemWrapperStyle}>
+                    <View key={wrapperKey} style={spacedItemWrapperStyle}>
                         {cloned}
                     </View>
                 ) : (
-                    <View key={child.key ?? idx}>{cloned}</View>
+                    <View key={wrapperKey}>{cloned}</View>
                 );
             },
         );

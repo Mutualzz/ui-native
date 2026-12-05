@@ -6,6 +6,8 @@ import {
     MAX_FONT_SCALE_MULTIPLIER,
     resolveTruncateLines,
 } from "../utils/accessibility";
+import { useNativeFontStyle } from "../NativeFont";
+import { useTheme } from "../useTheme";
 import { normalizeTypography } from "../utils/normalize";
 import { resolveTypographyStyles } from "./Typography.helpers";
 import type { TypographyProps } from "./Typography.types";
@@ -32,11 +34,20 @@ const Typography = forwardRef<Text, TypographyProps>(
             numberOfLines,
             maxFontSizeMultiplier,
             allowFontScaling = true,
+            style,
             ...props
         },
         ref,
     ) => {
         const { fontScale } = useWindowDimensions();
+        const { theme } = useTheme();
+        const levelWeight = normalizeTypography(
+            theme.typography.levels[props.level ?? "body-md"],
+        ).fontWeight;
+        const fontStyle = useNativeFontStyle(
+            style,
+            props.weight ?? levelWeight,
+        );
 
         return (
             <TypographyBase
@@ -51,6 +62,7 @@ const Typography = forwardRef<Text, TypographyProps>(
                     fontScale,
                 )}
                 {...props}
+                style={fontStyle ? [style, fontStyle] : style}
             />
         );
     },

@@ -29,7 +29,6 @@ import { InputBase } from "../InputBase/InputBase";
 import { resolveInputBaseSize } from "../InputBase/InputBase.helpers";
 import { InputDecoratorWrapper } from "../InputDecoratorWrapper/InputDecoratorWrapper";
 import { InputRoot } from "../InputRoot/InputRoot";
-import { Sheet } from "../Sheet/Sheet";
 import { Paper } from "../Paper/Paper";
 import { resolveTypographyStyles } from "../Typography/Typography.helpers";
 import { useTheme } from "../useTheme";
@@ -67,6 +66,7 @@ const InputColor = forwardRef<TextInput, InputColorProps>(
             fullWidth = false,
             disabled = false,
             showColorPicker = true,
+            defaultPickerOpen = false,
             showRandom = false,
             allowGradient = false,
             value: colorProp,
@@ -93,7 +93,7 @@ const InputColor = forwardRef<TextInput, InputColorProps>(
         )["none"].color as string;
         const { fontSize = 16 } = resolveInputBaseSize(theme, size);
 
-        const [pickerOpen, setPickerOpen] = useState(false);
+        const [pickerOpen, setPickerOpen] = useState(defaultPickerOpen);
         const isControlled = colorProp != null;
         const [internalValue, setInternalValue] = useState<ColorLike>(
             defaultValue ?? randomColor("hex"),
@@ -284,6 +284,30 @@ const InputColor = forwardRef<TextInput, InputColorProps>(
             }
         };
 
+        const pickerPanel = (
+            <Paper
+                elevation={4}
+                style={{
+                    padding: 12,
+                    alignSelf: "center",
+                    width: COLOR_PICKER_WIDTH + 24,
+                    flexShrink: 0,
+                    marginTop: 8,
+                }}
+            >
+                <ColorPicker
+                    color={colorForPicker}
+                    allowAlpha={allowAlpha}
+                    allowGradient={allowGradient}
+                    rotation={gradientRotation}
+                    onRotationChange={handleRotationChange}
+                    currentStop={focusedStop}
+                    onStopChange={setFocusedStop}
+                    onChange={handleNewColor}
+                />
+            </Paper>
+        );
+
         return (
             <>
                 <InputRoot
@@ -312,9 +336,10 @@ const InputColor = forwardRef<TextInput, InputColorProps>(
                         {showColorPicker ? (
                             <Pressable
                                 disabled={disabled}
-                                onPress={() => setPickerOpen(true)}
+                                onPress={() => setPickerOpen((open) => !open)}
                                 style={[swatchSize, swatchStyles]}
                                 accessibilityLabel={labels.openColorPicker}
+                                accessibilityState={{ expanded: pickerOpen }}
                             />
                         ) : (
                             <View style={[swatchSize, swatchStyles]} />
@@ -367,32 +392,9 @@ const InputColor = forwardRef<TextInput, InputColorProps>(
                     </InputDecoratorWrapper>
                 </InputRoot>
 
-                <Sheet
-                    open={pickerOpen}
-                    onClose={() => setPickerOpen(false)}
-                    showCloseButton
-                >
-                    <Paper
-                        elevation={4}
-                        style={{
-                            padding: 12,
-                            alignSelf: "center",
-                            width: COLOR_PICKER_WIDTH + 24,
-                            flexShrink: 0,
-                        }}
-                    >
-                        <ColorPicker
-                            color={colorForPicker}
-                            allowAlpha={allowAlpha}
-                            allowGradient={allowGradient}
-                            rotation={gradientRotation}
-                            onRotationChange={handleRotationChange}
-                            currentStop={focusedStop}
-                            onStopChange={setFocusedStop}
-                            onChange={handleNewColor}
-                        />
-                    </Paper>
-                </Sheet>
+                {pickerOpen && showColorPicker && !disabled
+                    ? pickerPanel
+                    : null}
             </>
         );
     },

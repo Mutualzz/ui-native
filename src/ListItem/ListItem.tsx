@@ -8,7 +8,7 @@ import type {
 } from "@mutualzz/ui-core";
 import { forwardRef, useContext, useMemo } from "react";
 import type { View } from "react-native";
-import { Text } from "react-native";
+import {} from "react-native";
 import { ListContext } from "../List/List.context";
 import { NestedListContext } from "../List/NestedList.context";
 import { useTheme } from "../useTheme";
@@ -20,6 +20,7 @@ import {
     resolveListItemTextStyles,
 } from "./ListItem.helpers";
 import type { ListItemProps } from "./ListItem.types";
+import { FontText } from "../NativeFont";
 
 const Row = styled.View({
     flexDirection: "row",
@@ -110,7 +111,7 @@ const ListItem = forwardRef<View, ListItemProps & { marker?: string }>(
                     {startDecorator}
 
                     {markerGlyph ? (
-                        <Text
+                        <FontText
                             style={[
                                 { minWidth: 16, textAlign: "center" },
                                 resolveListItemTextStyles(
@@ -120,7 +121,7 @@ const ListItem = forwardRef<View, ListItemProps & { marker?: string }>(
                             ]}
                         >
                             {markerGlyph}
-                        </Text>
+                        </FontText>
                     ) : null}
 
                     <Row style={{ flexShrink: 1, minWidth: 0 }}>{children}</Row>

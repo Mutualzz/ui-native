@@ -8,7 +8,7 @@ import {
 } from "@mutualzz/ui-core";
 import {
     Canvas,
-    Rect,
+    RoundedRect,
     LinearGradient as SkiaLinearGradient,
     vec,
 } from "@shopify/react-native-skia";
@@ -130,12 +130,17 @@ const Paper = forwardRef<View, PaperProps>(
         }
 
         const elevatedColor = dynamicElevation(surface, elevation);
-        const activeGradient =
-            extractGradientInfo(elevatedColor) ?? gradient;
+        const activeGradient = extractGradientInfo(elevatedColor) ?? gradient;
         const { start, end } = angleToSkia(
             activeGradient.angle,
             size.width,
             size.height,
+        );
+        const flatRadius = StyleSheet.flatten(resolvedStyle)?.borderRadius;
+        const cornerRadius = Math.min(
+            typeof flatRadius === "number" ? flatRadius : 0,
+            size.width / 2,
+            size.height / 2,
         );
 
         return (
@@ -149,13 +154,14 @@ const Paper = forwardRef<View, PaperProps>(
                 {...props}
             >
                 <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-                    <Rect
+                    <RoundedRect
                         opacity={gradientOpacity}
                         dither
                         x={0}
                         y={0}
                         width={size.width}
                         height={size.height}
+                        r={cornerRadius}
                     >
                         <SkiaLinearGradient
                             start={vec(start.x, start.y)}
@@ -163,7 +169,7 @@ const Paper = forwardRef<View, PaperProps>(
                             colors={activeGradient.colors}
                             positions={activeGradient.positions}
                         />
-                    </Rect>
+                    </RoundedRect>
                 </Canvas>
                 {children}
             </PaperBase>

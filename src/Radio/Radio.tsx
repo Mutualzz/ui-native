@@ -1,6 +1,6 @@
 import styled from "@emotion/native";
 import { forwardRef, useContext, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import type { CheckboxVisualStyle } from "../Checkbox/Checkbox.helpers";
 import { RadioGroupContext } from "../RadioGroup/RadioGroup.context";
 import { useTheme } from "../useTheme";
@@ -11,6 +11,7 @@ import {
     resolveRadioStyles,
 } from "./Radio.helpers";
 import type { RadioProps } from "./Radio.types";
+import { FontText } from "../NativeFont";
 
 const RadioWrapper = styled(Pressable)<{
     disabled?: boolean;
@@ -184,7 +185,7 @@ const Radio = forwardRef<View, RadioProps>(
                             {rtl && label ? (
                                 <LabelWrapper rtl={rtl}>
                                     {typeof label === "string" ? (
-                                        <Text
+                                        <FontText
                                             maxFontSizeMultiplier={
                                                 MAX_FONT_SCALE_MULTIPLIER
                                             }
@@ -194,7 +195,7 @@ const Radio = forwardRef<View, RadioProps>(
                                             }}
                                         >
                                             {label}
-                                        </Text>
+                                        </FontText>
                                     ) : (
                                         label
                                     )}
@@ -227,7 +228,7 @@ const Radio = forwardRef<View, RadioProps>(
                             {!rtl && label ? (
                                 <LabelWrapper rtl={rtl}>
                                     {typeof label === "string" ? (
-                                        <Text
+                                        <FontText
                                             maxFontSizeMultiplier={
                                                 MAX_FONT_SCALE_MULTIPLIER
                                             }
@@ -237,7 +238,7 @@ const Radio = forwardRef<View, RadioProps>(
                                             }}
                                         >
                                             {label}
-                                        </Text>
+                                        </FontText>
                                     ) : (
                                         label
                                     )}
