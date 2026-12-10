@@ -42,6 +42,7 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
         colorScheme,
         scrimColor = DEFAULT_SCRIM_COLOR,
         extendUnderHomeIndicator = false,
+        transparent = false,
         onClose,
         onExited,
         style,
@@ -81,7 +82,8 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
             ? insets.bottom
             : 0;
 
-    const { color: sheetColor, gradient: gradientTheme } = useSheetSurface();
+    const { color: surfaceColor, gradient: gradientTheme } = useSheetSurface();
+    const sheetColor = transparent ? "transparent" : surfaceColor;
 
     const snapPoints = useMemo(() => {
         if (snapPointsProp != null) return snapPointsProp;
@@ -205,7 +207,9 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
                     style,
                 ]}
             >
-                {gradientTheme ? <SheetSurfaceFill withBase={false} /> : null}
+                {gradientTheme && !transparent ? (
+                    <SheetSurfaceFill withBase={false} />
+                ) : null}
                 {children}
                 {open && isTopSheet ? sheetOverlay : null}
             </BottomSheetView>

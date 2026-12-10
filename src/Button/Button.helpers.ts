@@ -119,8 +119,9 @@ export const resolveButtonTextStyles = (
         ? formatColor(resolveColor(textColor, theme))
         : undefined;
 
-    const solidTextColor = formatColor(theme.typography.colors.primary, {
-        negate: createColor(resolvedColor).isLight(),
+    const textBase = createColor(theme.typography.colors.primary);
+    const solidTextColor = formatColor(textBase, {
+        negate: createColor(resolvedColor).isLight() === textBase.isLight(),
     });
 
     return {

@@ -14,6 +14,7 @@ export interface SheetProps {
     colorScheme?: ThemeType;
     scrimColor?: string;
     extendUnderHomeIndicator?: boolean;
+    transparent?: boolean;
     onClose?: () => void;
     onExited?: () => void;
     style?: StyleProp<ViewStyle>;
