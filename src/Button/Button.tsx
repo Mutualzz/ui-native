@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
     Pressable,
+    StyleSheet,
     useWindowDimensions,
     type View,
     type GestureResponderEvent,
@@ -212,6 +213,9 @@ const Button = forwardRef<View, ButtonProps>(
                         },
                     )[variant];
 
+                    const callerAlignSelf =
+                        StyleSheet.flatten(resolvedStyle)?.alignSelf;
+
                     return [
                         containerVariant,
                         resolvedStyle,
@@ -223,9 +227,11 @@ const Button = forwardRef<View, ButtonProps>(
                             justifyContent,
                             borderRadius: resolveShapeValue(shape),
                             flexGrow: shouldFillSpace ? 1 : 0,
-                            flexShrink: 1,
+                            flexShrink: shouldFillSpace ? 1 : 0,
                             flexBasis: expand ? 0 : "auto",
-                            alignSelf: fullWidth ? "stretch" : "flex-start",
+                            alignSelf: fullWidth
+                                ? "stretch"
+                                : (callerAlignSelf ?? "flex-start"),
                             width: fullWidth ? "100%" : undefined,
                             minWidth: 0,
                             padding: scaledPadding,
@@ -282,6 +288,7 @@ const Button = forwardRef<View, ButtonProps>(
                 >
                     {Children.toArray(children).every(isTextNode) ? (
                         <FontText
+                            numberOfLines={1}
                             style={[
                                 { fontSize, textAlign: textAlignment },
                                 textVariant,
@@ -294,6 +301,7 @@ const Button = forwardRef<View, ButtonProps>(
                         Children.map(children, (child) =>
                             isTextNode(child) ? (
                                 <FontText
+                                    numberOfLines={1}
                                     style={[{ fontSize }, textVariant]}
                                     maxFontSizeMultiplier={
                                         MAX_FONT_SCALE_MULTIPLIER
