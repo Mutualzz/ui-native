@@ -65,6 +65,7 @@ export type * from "./ListItem/ListItem.types";
 export * from "./ListItemButton/ListItemButton";
 export type * from "./ListItemButton/ListItemButton.types";
 
+export * from "./GestureLock/GestureLock";
 export { Sheet } from "./Sheet/Sheet";
 export { SheetSurfaceFill, useSheetSurface } from "./Sheet/SheetSurface";
 export {

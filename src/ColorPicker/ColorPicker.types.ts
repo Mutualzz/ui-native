@@ -1,14 +1,7 @@
-import type { ColorLike, ColorResult, HsvaColor } from "@mutualzz/ui-core";
-
-export type GradientStop = HsvaColor & { position: number; id: string };
+import type { ColorLike } from "@mutualzz/ui-core";
 
 export interface ColorPickerProps {
-    color?: ColorLike | HsvaColor | (ColorLike | HsvaColor)[];
-    onChange?: (color: ColorResult | ColorResult[] | ColorLike, stop?: number) => void;
-    currentStop?: number;
-    onStopChange?: (stop: number) => void;
-    rotation?: number;
-    onRotationChange?: (rotation: number) => void;
+    value?: ColorLike;
+    onChange?: (value: ColorLike) => void;
     allowGradient?: boolean;
-    allowAlpha?: boolean;
 }

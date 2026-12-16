@@ -13,6 +13,17 @@ export interface UiLabels {
     hours: string;
     minutes: string;
     dayPeriod: string;
+    colorSolid: string;
+    colorGradient: string;
+    colorStop: string;
+    addColorStop: string;
+    stopPosition: string;
+    gradientAngle: string;
+    themeColors: string;
+    recentColors: string;
+    hue: string;
+    saturation: string;
+    changeColorFormat: string;
 }
 
 export const defaultUiLabels: UiLabels = {
@@ -22,12 +33,23 @@ export const defaultUiLabels: UiLabels = {
     openColorPicker: "Open color picker",
     randomColor: "Random color",
     randomColorHint: "Picks a random color",
-    removeColorStop: "Remove color stop",
+    removeColorStop: "Remove Color",
     previousMonth: "Previous month",
     nextMonth: "Next month",
     hours: "Hours",
     minutes: "Minutes",
     dayPeriod: "AM/PM",
+    colorSolid: "Solid",
+    colorGradient: "Gradient",
+    colorStop: "Color Stop",
+    addColorStop: "Add Color",
+    stopPosition: "Position",
+    gradientAngle: "Angle",
+    themeColors: "Theme",
+    recentColors: "Recent",
+    hue: "Hue",
+    saturation: "Saturation and Brightness",
+    changeColorFormat: "Change Format",
 };
 
 const UiLabelsContext = createContext<UiLabels>(defaultUiLabels);

@@ -2,14 +2,11 @@ import type { Theme } from "@emotion/react";
 import {
     extractColors,
     formatColor,
-    handleColor,
     isValidGradient,
-    randomColor,
     resolveColor,
     resolveSize,
     type Color,
     type ColorLike,
-    type HsvaColor,
     type Size,
     type SizeValue,
 } from "@mutualzz/ui-core";
@@ -20,17 +17,10 @@ const baseSizeMap: Record<Size, number> = {
     lg: 24,
 };
 
-export const toGradientStops = (color?: ColorLike | HsvaColor): HsvaColor[] => {
-    if (!color) return [handleColor(randomColor("hex")).hsva];
-
-    if (typeof color !== "string") return [color];
-
-    const extracted = extractColors(color);
-    if (extracted?.length) {
-        return extracted.map((c) => handleColor(c).hsva);
-    }
-
-    return [handleColor(color).hsva];
+export const toFieldText = (color: ColorLike): ColorLike => {
+    if (!isValidGradient(color)) return color;
+    const first = extractColors(color)?.[0];
+    return first ? formatColor(first, { format: "hex" }) : color;
 };
 
 export const resolveColorPickerButtonSize = (

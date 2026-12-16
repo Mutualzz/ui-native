@@ -8,9 +8,9 @@ export interface InputColorProps extends Omit<
     type?: "color";
     showColorPicker?: boolean;
     defaultPickerOpen?: boolean;
+    onOpenPicker?: () => void;
     showRandom?: boolean;
     allowGradient?: boolean;
-    allowAlpha?: boolean;
     value?: ColorLike;
     defaultValue?: ColorLike;
     onChangeResult?: (color: ColorResult) => void;

@@ -3,6 +3,10 @@ import {
     BottomSheetView,
     type BottomSheetModal as BottomSheetModalRef,
 } from "@expo/ui/community/bottom-sheet";
+import {
+    GestureLockProvider,
+    useGestureLockState,
+} from "../GestureLock/GestureLock";
 import { useTheme } from "../useTheme";
 import {
     forwardRef,
@@ -68,6 +72,7 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
     const [sheetId] = useState(createSheetId);
     const isTopSheet = useIsTopSheet(sheetId);
     const sheetOverlay = useContext(SheetOverlayContext);
+    const gestureLock = useGestureLockState();
 
     const fillSheet =
         snapPointsProp != null ||
@@ -188,7 +193,9 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
             ref={sheetRef}
             snapPoints={snapPoints}
             enableDynamicSizing={enableDynamicSizing}
-            enablePanDownToClose={canClose && !disableBackdropClick}
+            enablePanDownToClose={
+                canClose && !disableBackdropClick && !gestureLock.locked
+            }
             onDismiss={handleDismiss}
             handleComponent={showHandle ? undefined : null}
             backgroundStyle={{ backgroundColor: sheetColor }}
@@ -210,7 +217,9 @@ const SheetInner = forwardRef<RNView, SheetProps>(function SheetInner(
                 {gradientTheme && !transparent ? (
                     <SheetSurfaceFill withBase={false} />
                 ) : null}
-                {children}
+                <GestureLockProvider setLock={gestureLock.setLock}>
+                    {children}
+                </GestureLockProvider>
                 {open && isTopSheet ? sheetOverlay : null}
             </BottomSheetView>
         </BottomSheetModal>
